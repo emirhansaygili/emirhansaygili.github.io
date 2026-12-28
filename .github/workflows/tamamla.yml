@@ -1,0 +1,35 @@
+name: tamamla
+on:
+  push:
+    paths: [".github/workflows/tamamla.yml"]
+permissions:
+  contents: write
+jobs:
+  indir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          set -euo pipefail
+          B=https://emirhan.pages.dev
+          F=({v-{00..12},n-{00..13},p-{00..09},t-00,nt-00,pt-00}.m4s {v,n,p,t,nt,pt}{-init.mp4,.m3u8} cinik-{foto-1,foto-2,kapak}.jpg {pasta,psk}-kapak.jpg kare-{22,54,96,182}.jpg hls.js)
+          for f in "${F[@]}"; do curl -fsS --retry 3 -o "$f" "$B/$f"; done
+          [ "$(cat "${F[@]}" | sha256sum | cut -d' ' -f1)" = e676f04e69eb8846858d5484a43ec32b92fd1e40c7849551b502767665c651f1 ]
+          curl -fsS --retry 3 -o index.html $B/
+          cat > /tmp/a.py <<'EOF'
+          s=open('index.html',newline='').read()
+          k="const u=LISTE[k];if(window.Hls"
+          assert s.count(k)==1
+          n="const apple=/^((?!chrome|android|crios).)*safari/i.test(navigator.userAgent)||/iP(hone|ad|od)/.test(navigator.userAgent);if(apple&&v.canPlayType('application/vnd.apple.mpegurl')){v.src=u;v.load()}else if(window.Hls"
+          open('index.html','w',newline='').write(s.replace(k,"const u=LISTE[k];"+n))
+          EOF
+          python3 /tmp/a.py
+          sha256sum index.html
+          [ "$(sha256sum index.html | cut -d' ' -f1)" = 593724866dbae27f2220d15ad3b3d5a39ce4ea09f78bc8aaf809d6750188997d ]
+          git rm -q --ignore-unmatch README.md
+          git config user.name emirhansaygili
+          git config user.email actions@users.noreply.github.com
+          git add -A
+          git commit -m "Portfolyo"
+          git push
